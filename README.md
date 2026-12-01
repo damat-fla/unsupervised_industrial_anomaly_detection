@@ -80,21 +80,41 @@ CPU-only: to get the CUDA build used for the experiments (CUDA 13.0), install wi
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu130
 ```
 
-**Dataset.** Download MVTec AD from the [MVTec website](https://www.mvtec.com/company/research/datasets/mvtec-ad)
-and extract it so that each class is in `data/MVTec/<class>/` (with `train/`, `test/` and `ground_truth/`).
+All the commands below, and the notebooks, must be run from the root of the repository (the folder that contains
+this README).
 
-**Train/validation split (run once, before any notebook).** MVTec AD has no validation set. 15% of the normal
-training images of each class are moved to a validation set, used for early stopping; the original
-training set is kept in `train_original/`. All the notebooks expect this split, so run it once after downloading
-the dataset, from the root of the repository:
+**1. Dataset.** Download the whole MVTec AD dataset from the
+[MVTec website](https://www.mvtec.com/company/research/datasets/mvtec-ad) and extract it into a `data/MVTec/` folder
+created in the root of the repository. The 15 class folders must be directly inside `data/MVTec/`, each with
+`train/`, `test/` and `ground_truth/` right inside it:
 
-```python
-from utils.data_split import split_data
-split_data(root="./data/MVTec", val_ratio=0.15)
+```
+unsupervised_industrial_anomaly_detection/
+├── data/
+│   └── MVTec/
+│       ├── bottle/
+│       │   ├── ground_truth/
+│       │   ├── test/
+│       │   └── train/
+│       ├── cable/
+│       └── ...
+├── README.md
+└── ...
 ```
 
-After that the notebooks can be run in any order. Running the split again does nothing on an already split
-dataset.
+**2. Train/validation split (once, before running any notebook).** MVTec AD has no validation set: 15% of the
+normal training images of each class are moved to a `validation/` folder, used for early stopping, and the original
+training set is kept in `train_original/`. From the root of the repository run:
+
+```bash
+python -c "from utils.data_split import split_data; split_data(root='./data/MVTec', val_ratio=0.15)"
+```
+
+It splits every class in `data/MVTec/` and prints the number of training and validation images of each one.
+Running it again does nothing on an already split dataset. The first code cells of `pixel_reconstruction.ipynb` run the same split, so this step is also done by
+running that notebook.
+
+**3. Notebooks.** After the split, the notebooks can be run in any order.
 
 ## Reproducing the results
 
